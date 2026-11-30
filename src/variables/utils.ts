@@ -196,7 +196,13 @@ export const getUnitAmount = (
   } else if (isItemContainingDiscountCoupon) {
     amount = useUnitAmountNet ? item.before_discount_unit_amount_net : item.before_discount_unit_amount;
   } else {
-    amount = useUnitAmountNet ? item.unit_amount_net : item.unit_amount_decimal || item._price?.unit_amount_decimal;
+    /**
+     * `unit_amount_net` is an integer in cents (rounded, e.g. 10 for 9.69 ct), so prefer the
+     * decimal representation to keep the same precision as the gross unit amount.
+     */
+    amount = useUnitAmountNet
+      ? item.unit_amount_net_decimal || item.unit_amount_net
+      : item.unit_amount_decimal || item._price?.unit_amount_decimal;
   }
 
   return safeFormatAmount({

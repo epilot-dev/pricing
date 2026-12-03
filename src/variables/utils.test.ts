@@ -49,6 +49,59 @@ describe('getUnitAmount', () => {
   });
 });
 
+describe('getUnitAmount net work price precision', () => {
+  const baseOptions = {
+    isUnitAmountApproved: true,
+    isDiscountCoupon: false,
+    isCashbackCoupon: false,
+    isItemContainingDiscountCoupon: false,
+  };
+
+  it('keeps the full precision of the net unit amount (same as gross) for per_unit prices', () => {
+    const item = {
+      currency: 'EUR',
+      _price: { pricing_model: 'per_unit' },
+      unit_amount_net: 10, // integer cents, rounded
+      unit_amount_net_decimal: '0.0969',
+      unit_amount_gross: 10,
+      unit_amount_decimal: '0.0969',
+    } as unknown as PriceItemWithParent;
+
+    const net = getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: true });
+    const gross = getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: false });
+
+    expect(net).toBe(gross);
+    expect(net).toContain('9,69');
+  });
+
+  it('shows the exact net amount when the gross amount includes tax', () => {
+    const item = {
+      currency: 'EUR',
+      is_tax_inclusive: true,
+      _price: { pricing_model: 'per_unit' },
+      unit_amount_net: 28, // integer cents, rounded
+      unit_amount_net_decimal: '0.284874',
+      unit_amount_decimal: '0.339',
+    } as unknown as PriceItemWithParent;
+
+    const net = getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: true });
+    const gross = getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: false });
+
+    expect(net).toContain('28,4874');
+    expect(gross).toContain('33,9');
+  });
+
+  it('falls back to the integer net amount when no decimal net amount is available', () => {
+    const item = {
+      currency: 'EUR',
+      _price: { pricing_model: 'per_unit' },
+      unit_amount_net: 65000,
+    } as unknown as PriceItemWithParent;
+
+    expect(getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: true })).toBe('650,00\xa0€');
+  });
+});
+
 describe('getDecimalPrecision', () => {
   it('returns 2 when input is undefined', () => {
     expect(getDecimalPrecision(undefined)).toBe(2);

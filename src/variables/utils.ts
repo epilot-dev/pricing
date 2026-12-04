@@ -1,4 +1,6 @@
+import { DECIMAL_PRECISION } from '../money/constants';
 import { formatAmount, formatAmountFromString, formatPriceUnit } from '../money/formatters';
+import { toDinero } from '../money/to-dinero';
 import { PricingModel } from '../prices/constants';
 import { isVariablePriceItem } from '../prices/is-variable-price';
 import { isCompositePrice } from '../prices/utils';
@@ -196,13 +198,15 @@ export const getUnitAmount = (
   } else if (isItemContainingDiscountCoupon) {
     amount = useUnitAmountNet ? item.before_discount_unit_amount_net : item.before_discount_unit_amount;
   } else {
+    const grossAmountDecimal = item.unit_amount_decimal || item._price?.unit_amount_decimal;
+
     /**
      * `unit_amount_net` is an integer in cents (rounded, e.g. 10 for 9.69 ct), so prefer the
-     * decimal representation to keep the same precision as the gross unit amount.
+     * decimal representation, rounded for display (it is computed and can carry 12 decimals).
      */
     amount = useUnitAmountNet
-      ? item.unit_amount_net_decimal || item.unit_amount_net
-      : item.unit_amount_decimal || item._price?.unit_amount_decimal;
+      ? roundNetUnitAmountForDisplay(item.unit_amount_net_decimal, grossAmountDecimal) || item.unit_amount_net
+      : grossAmountDecimal;
   }
 
   return safeFormatAmount({
@@ -211,6 +215,34 @@ export const getUnitAmount = (
     locale: i18n.language,
     enableSubunitDisplay: true,
   });
+};
+
+/**
+ * Rounds a computed net unit amount (e.g. "16.722689075630") for display.
+ *
+ * Uses the precision of the gross amount it was derived from, but at least 2 decimals in the
+ * unit it is displayed in: 2 for amounts shown in euros, 4 (= 2 cent decimals) for amounts
+ * below 1 that are shown in cents. E.g. gross 19.90 -> "16.72", gross 0.339 -> "0.2849".
+ */
+export const roundNetUnitAmountForDisplay = (
+  netAmountDecimal?: string,
+  grossAmountDecimal?: string,
+): string | undefined => {
+  if (!netAmountDecimal) {
+    return undefined;
+  }
+
+  const net = Number(netAmountDecimal);
+
+  if (!Number.isFinite(net)) {
+    return undefined;
+  }
+
+  const minPrecision = Math.abs(net) < 1 ? 4 : 2;
+  const precision = Math.min(Math.max(getDecimalPrecision(grossAmountDecimal), minPrecision), DECIMAL_PRECISION);
+  const rounded = toDinero(netAmountDecimal).convertPrecision(precision, 'HALF_UP').getAmount();
+
+  return (rounded / 10 ** precision).toFixed(precision);
 };
 
 export const getDecimalPrecision = (unitAmountDecimal?: string): number => {

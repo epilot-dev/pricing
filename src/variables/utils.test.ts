@@ -74,21 +74,49 @@ describe('getUnitAmount net work price precision', () => {
     expect(net).toContain('9,69');
   });
 
-  it('shows the exact net amount when the gross amount includes tax', () => {
+  it('rounds a computed net work price to 2 cent decimals (STABLE360-13876)', () => {
     const item = {
       currency: 'EUR',
       is_tax_inclusive: true,
       _price: { pricing_model: 'per_unit' },
       unit_amount_net: 28, // integer cents, rounded
-      unit_amount_net_decimal: '0.284874',
+      unit_amount_net_decimal: '0.284873949580', // 0.339 / 1.19
       unit_amount_decimal: '0.339',
     } as unknown as PriceItemWithParent;
 
     const net = getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: true });
     const gross = getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: false });
 
-    expect(net).toContain('28,4874');
-    expect(gross).toContain('33,9');
+    expect(net).toMatch(/^28,49\sCent$/);
+    expect(gross).toMatch(/^33,90\sCent$/);
+  });
+
+  it('rounds a computed net base price to 2 euro decimals (STABLE360-13876)', () => {
+    const item = {
+      currency: 'EUR',
+      is_tax_inclusive: true,
+      _price: { pricing_model: 'per_unit' },
+      unit_amount_net: 1672,
+      unit_amount_net_decimal: '16.722689075630', // 19.90 / 1.19
+      unit_amount_decimal: '19.90',
+    } as unknown as PriceItemWithParent;
+
+    expect(getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: true })).toBe('16,72\xa0€');
+    expect(getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: false })).toBe('19,90\xa0€');
+  });
+
+  it('keeps more net decimals when the gross price itself has them', () => {
+    const item = {
+      currency: 'EUR',
+      _price: { pricing_model: 'per_unit' },
+      unit_amount_net: 10,
+      unit_amount_net_decimal: '0.096875000000',
+      unit_amount_decimal: '0.096875',
+    } as unknown as PriceItemWithParent;
+
+    expect(getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: true })).toBe(
+      getUnitAmount(item, mockI18n, { ...baseOptions, useUnitAmountNet: false }),
+    );
   });
 
   it('falls back to the integer net amount when no decimal net amount is available', () => {

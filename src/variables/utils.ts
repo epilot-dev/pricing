@@ -3,7 +3,7 @@ import { formatAmount, formatAmountFromString, formatPriceUnit } from '../money/
 import { toDinero } from '../money/to-dinero';
 import { PricingModel } from '../prices/constants';
 import { isVariablePriceItem } from '../prices/is-variable-price';
-import { isCompositePrice } from '../prices/utils';
+import { isCompositePriceItem, isTieredPricingModel } from '../prices/utils';
 import { isTruthy } from '../shared/is-truthy';
 import type {
   Currency,
@@ -130,14 +130,9 @@ export const withValidLineItem = (item: any) => !!item?.['_price'] && !item?.['_
  * @todo Use String.padEnd instead
  */
 export const fillPostSpaces = (value: string, fillLength: number) => {
-  if (value) {
-    const fillSpaces = fillLength - value.length;
-    for (let i = 0; i < fillSpaces; i++) {
-      value = value + '&nbsp;';
-    }
-  }
+  const fillSpaces = value ? fillLength - value.length : 0;
 
-  return value;
+  return fillSpaces > 0 ? value + '&nbsp;'.repeat(Math.ceil(fillSpaces)) : value;
 };
 
 export const unitAmountApproved = (item: PriceItemWithParent): boolean => {
@@ -149,7 +144,7 @@ export const unitAmountApproved = (item: PriceItemWithParent): boolean => {
 
   const isHiddenPriceApproved = item.on_request_approved || item.parent_item?.on_request_approved;
 
-  if (isCompositePrice(item)) {
+  if (isCompositePriceItem(item)) {
     const hasNonHiddenComponent = !findHiddenComponent(item);
 
     return Boolean((hasNonHiddenComponent && hasNonHiddenPrice) || isHiddenPriceApproved);
@@ -177,11 +172,7 @@ export const getUnitAmount = (
     return undefined;
   }
 
-  if (
-    item._price?.pricing_model === PricingModel.tieredGraduated ||
-    item._price?.pricing_model === PricingModel.tieredVolume ||
-    item._price?.pricing_model === PricingModel.tieredFlatFee
-  ) {
+  if (isTieredPricingModel(item._price?.pricing_model)) {
     return getTieredUnitAmount(item, i18n, { isUnitAmountApproved, useUnitAmountNet });
   }
 
@@ -419,7 +410,7 @@ export const getPriceDisplayInJourneys = (
     return itemDisplayType;
   }
 
-  if (isCompositePrice(priceItem)) {
+  if (isCompositePriceItem(priceItem)) {
     return findHiddenComponentDisplayInJourney(priceItem);
   } else {
     const parentDisplayType = getPriceDisplayType((priceItem as PriceItemWithParent).parent_item?._price);

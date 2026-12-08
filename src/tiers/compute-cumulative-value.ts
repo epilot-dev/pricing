@@ -95,11 +95,14 @@ export const computeCumulativeValue = (
         quantityUsed: `${graduatedQuantity.toLocaleString(formatOptions.locale, {
           maximumFractionDigits: 2,
         })} ${formattedUnit}`,
+        // Rounded to cents like the totals (cents rule): the gross of a tax-exclusive
+        // price is computed at full precision (0.2811 € * 1.19 = 0.334509 €).
         tierAmountDecimal: `${formatAmountFromString({
           decimalAmount: addSeparatorToDineroString(unitAmountWithTax.getAmount().toString()),
           ...formatOptions,
+          precision: 2,
+          useRealPrecision: false,
         })}${formattedUnit ? `/${formattedUnit}` : ''}`,
-        // The tier's unit price keeps its real precision; its amount is rounded like `total`.
         totalAmountDecimal: formatAmountFromString({
           decimalAmount: addSeparatorToDineroString(tierAmountWithTax.getAmount().toString()),
           ...formatOptions,

@@ -95,13 +95,13 @@ export const computeCumulativeValue = (
         quantityUsed: `${graduatedQuantity.toLocaleString(formatOptions.locale, {
           maximumFractionDigits: 2,
         })} ${formattedUnit}`,
-        // Rounded to cents like the totals (cents rule): the gross of a tax-exclusive
-        // price is computed at full precision (0.2811 € * 1.19 = 0.334509 €).
+        // An entered unit price keeps its real precision (e.g. 0,562 Cent/kWh). The gross of a
+        // tax-exclusive price is computed (0.2811 € * 1.19 = 0.334509 €), so it is rounded to
+        // cents like the totals.
         tierAmountDecimal: `${formatAmountFromString({
           decimalAmount: addSeparatorToDineroString(unitAmountWithTax.getAmount().toString()),
           ...formatOptions,
-          precision: 2,
-          useRealPrecision: false,
+          ...(!isTaxInclusive && { precision: 2, useRealPrecision: false }),
         })}${formattedUnit ? `/${formattedUnit}` : ''}`,
         totalAmountDecimal: formatAmountFromString({
           decimalAmount: addSeparatorToDineroString(tierAmountWithTax.getAmount().toString()),

@@ -95,11 +95,17 @@ export const computeCumulativeValue = (
         quantityUsed: `${graduatedQuantity.toLocaleString(formatOptions.locale, {
           maximumFractionDigits: 2,
         })} ${formattedUnit}`,
+        // Shown with 2 decimals (in Cent below 1 €) like the totals, whether the price was entered
+        // (0,562 Cent → 0,56 Cent) or computed from a tax-exclusive one (0.2811 € * 1.19 =
+        // 0.334509 € → 33,45 Cent). Display only: `totalAmountDecimal` is computed from the
+        // unrounded unit price, so the displayed unit price × quantity can differ from it, and
+        // the difference grows with the quantity (33,45 Cent × 4000 kWh = 1.338,00 € vs 1.338,04 €).
         tierAmountDecimal: `${formatAmountFromString({
           decimalAmount: addSeparatorToDineroString(unitAmountWithTax.getAmount().toString()),
           ...formatOptions,
+          precision: 2,
+          useRealPrecision: false,
         })}${formattedUnit ? `/${formattedUnit}` : ''}`,
-        // The tier's unit price keeps its real precision; its amount is rounded like `total`.
         totalAmountDecimal: formatAmountFromString({
           decimalAmount: addSeparatorToDineroString(tierAmountWithTax.getAmount().toString()),
           ...formatOptions,

@@ -24,6 +24,9 @@ export { PricingModel } from './prices/constants';
 export { isVariablePrice, isVariablePriceItem } from './prices/is-variable-price';
 export { getDisplayTierByQuantity, getDisplayTiersByQuantity, getTierDescription } from './tiers/utils';
 export { computeCumulativeValue } from './tiers/compute-cumulative-value';
+export { isTieredCoupon, getAppliedCouponTier } from './coupons/tiers';
+export type { AppliedCouponTier } from './coupons/tiers';
+export type { CouponInputMapping, CouponInputMappings, CouponTier } from './coupons/tiers-sdk-types';
 export type {
   Currency,
   Product,

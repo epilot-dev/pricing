@@ -87,6 +87,7 @@ const capabilities = [
   { id: 'tiered-flatfee', title: 'Flat Fee', icon: '🏷️' },
   { id: 'tax', title: 'Tax', icon: '🧾' },
   { id: 'discounts', title: 'Discounts', icon: '🎟️' },
+  { id: 'tiered-cashback', title: 'Tiered Cashback', icon: '🎁' },
   { id: 'composite', title: 'Composite', icon: '🧩' },
   { id: 'recurring', title: 'Recurring', icon: '🔄' },
   { id: 'currency', title: 'Currency', icon: '💱' },

@@ -11,6 +11,7 @@ import { NonCommodityDemo } from './sections/NonCommodityDemo';
 import { OverviewDemo } from './sections/OverviewDemo';
 import { PerUnitDemo } from './sections/PerUnitDemo';
 import { TaxDemo } from './sections/TaxDemo';
+import { TieredCashbackDemo } from './sections/TieredCashbackDemo';
 import { TieredFlatFeeDemo } from './sections/TieredFlatFeeDemo';
 import { TieredGraduatedDemo } from './sections/TieredGraduatedDemo';
 import { TieredVolumeDemo } from './sections/TieredVolumeDemo';
@@ -53,6 +54,7 @@ const sections: Section[] = [
       { id: 'tiered-flatfee', label: 'Tiered Flat Fee', icon: '🏷️', component: TieredFlatFeeDemo },
       { id: 'tax', label: 'Tax Handling', icon: '🧾', component: TaxDemo },
       { id: 'discounts', label: 'Discounts & Coupons', icon: '🎟️', component: DiscountDemo },
+      { id: 'tiered-cashback', label: 'Tiered Cashback', icon: '🎁', component: TieredCashbackDemo },
       { id: 'composite', label: 'Composite Pricing', icon: '🧩', component: CompositePriceDemo },
       { id: 'currency', label: 'Currency & Formatting', icon: '💱', component: CurrencyDemo },
       { id: 'dynamic-tariff', label: 'Dynamic Tariff', icon: '⚡', component: DynamicTariffDemo },

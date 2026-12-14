@@ -11,7 +11,7 @@ type CouponConfig = {
   value: string;
 };
 
-export function DiscountDemo() {
+export function DiscountDemo({ onNavigate }: { onNavigate?: (id: string) => void }) {
   const [unitPrice, setUnitPrice] = useState('100.00');
   const [quantity, setQuantity] = useState(1);
   const [taxRate] = useState(19);
@@ -78,6 +78,16 @@ export function DiscountDemo() {
         Apply fixed-value or percentage discounts, and fixed-value cashback coupons. Discounts reduce the total price
         while cashback is a separate refund amount. Coupons are prioritized: cashback &gt; discounts, percentage &gt;
         fixed.
+      </p>
+      <p className="section-desc -mt-2">
+        For a cashback that depends on the customer’s consumption, see{' '}
+        <button
+          onClick={() => onNavigate?.('tiered-cashback')}
+          className="text-primary-600 font-medium hover:underline"
+        >
+          Tiered Cashback
+        </button>
+        .
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

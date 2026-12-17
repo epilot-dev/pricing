@@ -2,7 +2,7 @@ import { getAppliedCompositeCashbackCoupons } from '../coupons/utils';
 import { toDinero } from '../money/to-dinero';
 import { convertCashbackAmountsPrecision } from '../prices/convert-precision';
 import { getSafeQuantity } from '../shared/get-safe-quantity';
-import type { RedeemedPromo, PricingDetails, CompositePriceItem, Dinero, Coupon } from '../shared/types';
+import type { CompositePriceItem, Coupon, RedeemedPromo, PricingDetails } from '../shared/types';
 
 /**
  * Computes cashback amounts for composite price items with top-level cashback coupons.
@@ -18,9 +18,7 @@ export const computeCompositePriceCashbacks = (
   const cashbacks = [...(itemBreakdown.total_details?.breakdown?.cashbacks ?? [])];
 
   for (const cashbackCoupon of appliedCashbackCoupons ?? []) {
-    let unitCashbackAmount: Dinero | undefined;
-
-    unitCashbackAmount = toDinero(cashbackCoupon.fixed_value_decimal, cashbackCoupon.fixed_value_currency);
+    const unitCashbackAmount = toDinero(cashbackCoupon.fixed_value_decimal, cashbackCoupon.fixed_value_currency);
 
     const unitAmountMultiplier = getSafeQuantity(compositePriceItem.quantity);
     const cashbackAmount = unitCashbackAmount.multiply(unitAmountMultiplier);

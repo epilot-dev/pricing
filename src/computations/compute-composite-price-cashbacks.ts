@@ -17,7 +17,7 @@ export const computeCompositePriceCashbacks = (
   const appliedCashbacksWithAmounts: Coupon[] = [];
   const cashbacks = [...(itemBreakdown.total_details?.breakdown?.cashbacks ?? [])];
 
-  for (const { coupon: cashbackCoupon } of appliedCashbackCoupons ?? []) {
+  for (const cashbackCoupon of appliedCashbackCoupons ?? []) {
     const unitCashbackAmount = toDinero(cashbackCoupon.fixed_value_decimal, cashbackCoupon.fixed_value_currency);
 
     const unitAmountMultiplier = getSafeQuantity(compositePriceItem.quantity);

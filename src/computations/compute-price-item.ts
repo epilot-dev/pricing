@@ -196,7 +196,7 @@ export const computePriceItem = (
   );
 
   /* Only apply the first coupon */
-  const appliedCoupons = resolvedCoupons?.slice(0, 1).map((resolved) => resolved.coupon);
+  const appliedCoupons = resolvedCoupons?.slice(0, 1);
 
   const [coupon] = appliedCoupons ?? [];
 

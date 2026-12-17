@@ -52,30 +52,6 @@ export const getRedeemedPromoCouponIds = (redeemedPromos: Array<RedeemedPromo>):
   return redeemedPromos.flatMap(({ coupons }) => coupons?.map(({ _id }) => _id) ?? []);
 };
 
-/** A coupon that applies as stored. */
-type StoredResolvedCoupon = {
-  kind: 'stored';
-  /** The coupon the calculation uses: the stored coupon itself. */
-  coupon: FixedValueCoupon | PercentageCoupon;
-  source: Coupon;
-};
-
-/** A tiered coupon, turned into the fixed cashback of the band its consumption picked. */
-type TieredBandResolvedCoupon = {
-  kind: 'tiered_band';
-  /** `source` with the band's amount as its fixed value. */
-  coupon: FixedValueCoupon;
-  source: Coupon;
-};
-
-/**
- * A coupon resolved for one price item. The calculation applies `coupon` and the output reports it,
- * so a tiered coupon is reported like a fixed cashback with its band's amount. A recompute resolves a
- * tiered coupon again from its `tiers`; a display that needs the band itself uses `getAppliedCouponTier`.
- * `source` is the coupon as it came in.
- */
-export type ResolvedCoupon = StoredResolvedCoupon | TieredBandResolvedCoupon;
-
 /** Picks the band of a tiered coupon from the consumption of the price item it sits on. */
 export type ResolveCouponTier = (coupon: Coupon) => AppliedCouponTier | undefined;
 
@@ -85,21 +61,23 @@ const toTieredBandCoupon = (source: Coupon, appliedTier: AppliedCouponTier): Cou
   fixed_value_decimal: appliedTier.fixed_value_decimal.trim(),
 });
 
-const resolveCoupon = (source: Coupon, resolveTier: ResolveCouponTier): ResolvedCoupon | undefined => {
+/** The coupon the calculation applies; a tiered coupon becomes the fixed cashback of its band. */
+const resolveCoupon = (
+  source: Coupon,
+  resolveTier: ResolveCouponTier,
+): FixedValueCoupon | PercentageCoupon | undefined => {
   if (isTieredCoupon(source)) {
     const appliedTier = resolveTier(source);
 
-    if (!appliedTier) {
-      return undefined;
-    }
+    if (!appliedTier) return undefined;
 
     const coupon = toTieredBandCoupon(source, appliedTier);
 
     /* Checked like any fixed coupon, e.g. that it has a currency */
-    return isFixedValueCoupon(coupon) ? { kind: 'tiered_band', coupon, source } : undefined;
+    return isFixedValueCoupon(coupon) ? coupon : undefined;
   }
 
-  return isValidCoupon(source) ? { kind: 'stored', coupon: source, source } : undefined;
+  return isValidCoupon(source) ? source : undefined;
 };
 
 /**
@@ -113,14 +91,14 @@ export const resolveCoupons = (
   coupons: Coupon[] | undefined,
   redeemedPromos: Array<RedeemedPromo>,
   resolveTier: ResolveCouponTier,
-): ResolvedCoupon[] | undefined => {
+): Array<FixedValueCoupon | PercentageCoupon> | undefined => {
   const redeemedPromoCouponIds = getRedeemedPromoCouponIds(redeemedPromos);
 
   return coupons
     ?.filter((coupon) => (coupon.requires_promo_code ? redeemedPromoCouponIds.includes(coupon._id) : true))
     .map((coupon) => resolveCoupon(coupon, resolveTier))
-    .filter((resolved): resolved is ResolvedCoupon => resolved !== undefined)
-    .sort((a, b) => getCouponOrder(a.coupon, b.coupon));
+    .filter((coupon): coupon is FixedValueCoupon | PercentageCoupon => coupon !== undefined)
+    .sort(getCouponOrder);
 };
 
 /**
@@ -134,7 +112,4 @@ export const getAppliedCompositeCashbackCoupons = (
 ) =>
   resolveCoupons(compositePriceItem?._coupons, redeemedPromos, (coupon) =>
     resolveTieredCouponForCompositePrice(coupon, compositePriceItem),
-  )?.filter(
-    (resolved): resolved is ResolvedCoupon & { coupon: FixedValueCoupon } =>
-      isFixedValueCoupon(resolved.coupon) && isCashbackCoupon(resolved.coupon),
-  );
+  )?.filter((coupon): coupon is FixedValueCoupon => isFixedValueCoupon(coupon) && isCashbackCoupon(coupon));

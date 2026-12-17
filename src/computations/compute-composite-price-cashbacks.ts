@@ -1,9 +1,8 @@
-import type { CompositePriceItem, Coupon } from '../coupons/tiers-sdk-types';
 import { getAppliedCompositeCashbackCoupons } from '../coupons/utils';
 import { toDinero } from '../money/to-dinero';
 import { convertCashbackAmountsPrecision } from '../prices/convert-precision';
 import { getSafeQuantity } from '../shared/get-safe-quantity';
-import type { RedeemedPromo, PricingDetails } from '../shared/types';
+import type { CompositePriceItem, Coupon, RedeemedPromo, PricingDetails } from '../shared/types';
 
 /**
  * Computes cashback amounts for composite price items with top-level cashback coupons.

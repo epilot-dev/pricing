@@ -1,5 +1,5 @@
 import type { CompositePriceItemDto, Price, PriceInputMapping, PriceItemDto } from '../../shared/types';
-import type { Coupon, CouponInputMapping } from '../tiers-sdk-types';
+import type { Coupon, CouponInputMapping } from '../../shared/types';
 
 /**
  * Fixtures for coupons with a cashback per consumption band (`tier_model: 'tiered_flatfee'`).

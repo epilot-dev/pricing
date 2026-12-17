@@ -26,7 +26,7 @@ export { getDisplayTierByQuantity, getDisplayTiersByQuantity, getTierDescription
 export { computeCumulativeValue } from './tiers/compute-cumulative-value';
 export { isTieredCoupon, getAppliedCouponTier } from './coupons/tiers';
 export type { AppliedCouponTier } from './coupons/tiers';
-export type { CouponInputMapping, CouponInputMappings, CouponTier } from './coupons/tiers-sdk-types';
+export type { CouponInputMapping, CouponInputMappings, CouponTier } from './shared/types';
 export type {
   Currency,
   Product,

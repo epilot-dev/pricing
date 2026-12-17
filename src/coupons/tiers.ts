@@ -1,9 +1,15 @@
 import { isVariablePrice } from '../prices/is-variable-price';
-import type { CompositePrice, Price, PriceInputMapping } from '../shared/types';
+import type {
+  Coupon,
+  CompositePrice,
+  CouponInputMappings,
+  CouponTier,
+  Price,
+  PriceInputMapping,
+} from '../shared/types';
 import { getPriceTierForQuantity } from '../tiers/get-price-tiers-for-quantity';
 import { normalizeTimeFrequencyToDinero } from '../time-frequency/normalizers';
 import type { TimeFrequency } from '../time-frequency/types';
-import type { CouponInputMappings, Coupon, CouponTier } from './tiers-sdk-types';
 
 /**
  * Coupons with a cashback per consumption band (`tier_model: 'tiered_flatfee'`).

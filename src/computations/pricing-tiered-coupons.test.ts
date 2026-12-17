@@ -27,7 +27,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fx from '../coupons/__tests__/tiered-coupon.fixtures';
 import { getAppliedCouponTier, isTieredCoupon } from '../coupons/tiers';
-import type { Coupon } from '../coupons/tiers-sdk-types';
+import type { Coupon } from '../shared/types';
 import type {
   CompositePrice,
   CompositePriceItem,

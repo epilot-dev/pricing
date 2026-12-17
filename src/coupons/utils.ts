@@ -1,9 +1,8 @@
-import type { RedeemedPromo } from '@epilot/sdk/pricing';
+import type { CompositePriceItem, Coupon, RedeemedPromo } from '@epilot/sdk/pricing';
 import { toDinero } from '../money/to-dinero';
 import { isCashbackCoupon, isPercentageCoupon, isFixedValueCoupon, isValidCoupon } from './guards';
 import { isTieredCoupon, resolveTieredCouponForCompositePrice } from './tiers';
 import type { AppliedCouponTier } from './tiers';
-import type { CompositePriceItem, Coupon } from './tiers-sdk-types';
 import type { FixedValueCoupon, PercentageCoupon } from './types';
 
 const getTimestamp = (dateString?: string): number => {

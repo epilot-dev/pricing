@@ -1,12 +1,15 @@
 import type { PriceTier } from '../shared/types';
 
+/** Any ordered tiers with upper bounds: price tiers, or the bands of a tiered coupon. */
+type TierWithBound = Pick<PriceTier, 'up_to'>;
+
 /**
  * Returns a function that checks whether a price tier is eligible for a given quantity.
  *
  * @param tiers a set of ordered price tiers
  * @param quantity the quantity to check
  */
-const byPriceTiersForQuantity = (tiers: PriceTier[], quantity: number) => (_: PriceTier, index: number) => {
+const byPriceTiersForQuantity = (tiers: TierWithBound[], quantity: number) => (_: TierWithBound, index: number) => {
   if (index === 0) {
     return quantity >= 0;
   }
@@ -21,13 +24,13 @@ const byPriceTiersForQuantity = (tiers: PriceTier[], quantity: number) => (_: Pr
  * @param {number} quantity - The quantity.
  * @return {PriceTier[]} - The result price tiers.
  */
-export const getPriceTiersForQuantity = (tiers: PriceTier[], quantity: number): PriceTier[] =>
+export const getPriceTiersForQuantity = <T extends TierWithBound>(tiers: T[], quantity: number): T[] =>
   tiers.filter(byPriceTiersForQuantity(tiers, quantity));
 
 /**
  * Gets the last price tier for a quantity given the pricing model and price tiers.
  */
-export const getPriceTierForQuantity = (tiers: PriceTier[], quantity: number): PriceTier | null => {
+export const getPriceTierForQuantity = <T extends TierWithBound>(tiers: T[], quantity: number): T | null => {
   const selectedTiers = getPriceTiersForQuantity(tiers, quantity);
 
   return selectedTiers[selectedTiers.length - 1] ?? null;

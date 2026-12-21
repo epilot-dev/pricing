@@ -30,6 +30,9 @@ export type {
   Order,
   TierDetails,
   CompositePriceItem,
+  CouponTier,
+  CouponInputMapping,
+  CouponInputMappings,
 } from '@epilot/sdk/pricing';
 export type { Currency, Dinero } from 'dinero.js';
 import type { i18n } from 'i18next';

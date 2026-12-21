@@ -48,6 +48,7 @@ demo/
       TieredFlatFeeDemo.tsx  # Flat fee per tier
       TaxDemo.tsx            # Tax-inclusive vs tax-exclusive comparison
       DiscountDemo.tsx       # Fixed/percentage discounts and cashback
+      TieredCashbackDemo.tsx # Tiered cashback coupon: band picked by yearly consumption (price, composite slot, component)
       CompositePriceDemo.tsx # Composite price with price_components
       CurrencyDemo.tsx       # EUR and CHF formatting utilities
       DynamicTariffDemo.tsx  # Market price + supplier margin
@@ -60,7 +61,7 @@ The sidebar organizes sections into two groups:
 
 **Energy Products**: Electricity, Gas, House Connection, Products & Add-ons
 
-**Pricing Models**: Per Unit, Tiered Volume, Tiered Graduated, Tiered Flat Fee, Tax Handling, Discounts & Coupons, Composite Pricing, Currency & Formatting, Dynamic Tariff, GetAG Energy
+**Pricing Models**: Per Unit, Tiered Volume, Tiered Graduated, Tiered Flat Fee, Tax Handling, Discounts & Coupons, Tiered Cashback, Composite Pricing, Currency & Formatting, Dynamic Tariff, GetAG Energy
 
 ### How each demo section works
 

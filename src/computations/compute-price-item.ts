@@ -9,8 +9,8 @@ import type {
   TaxItem,
 } from '@epilot/sdk/pricing';
 import type { Currency } from 'dinero.js';
-import { isValidCoupon } from '../coupons/guards';
-import { getCouponOrder, getRedeemedPromoCouponIds } from '../coupons/utils';
+import { resolveTieredCouponForPrice } from '../coupons/tiers';
+import { resolveCoupons } from '../coupons/utils';
 import { DEFAULT_CURRENCY } from '../money/constants';
 import { PricingModel } from '../prices/constants';
 import { convertPriceItemWithCouponAppliedToPriceItemDto } from '../prices/convert-precision';
@@ -190,15 +190,13 @@ export const computePriceItem = (
       });
   }
 
-  const redeemedPromoCouponIds = getRedeemedPromoCouponIds(redeemedPromos);
-
-  const coupons = priceItem._coupons
-    ?.filter(isValidCoupon)
-    .filter((coupon) => (coupon.requires_promo_code ? redeemedPromoCouponIds.includes(coupon._id) : true))
-    .sort(getCouponOrder);
+  /* Tiered coupons become the fixed cashback of the band their consumption picks; one that can't apply drops out */
+  const resolvedCoupons = resolveCoupons(priceItem._coupons, redeemedPromos, (coupon) =>
+    resolveTieredCouponForPrice(coupon, price, priceMapping),
+  );
 
   /* Only apply the first coupon */
-  const appliedCoupons = coupons?.slice(0, 1);
+  const appliedCoupons = resolvedCoupons?.slice(0, 1);
 
   const [coupon] = appliedCoupons ?? [];
 

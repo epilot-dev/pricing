@@ -14,7 +14,9 @@
  * - Simple price / component: its own mapping; it must be a variable price (`isVariablePrice`) in the
  *   coupon's unit, otherwise the coupon isn't applied.
  * - Composite slot: the coupon's own entry in `coupon_mappings` (explicit coupon mapping in the journey).
- *   No entry → not applied; entry without value → quantity 1. The components aren't read.
+ *   No entry → not applied; entry without value → quantity 1. At least one component of the composite
+ *   (selected or not) must be a variable price in the coupon's unit; the components' consumption isn't read.
+ *   Without any component data the units can't be known and the coupon applies.
  * - Only `category: cashback` + `type: fixed` + `tier_model: tiered_flatfee` is tiered. A leftover
  *   `tier_model` on another coupon kind is ignored (it keeps its value when type/category change).
  * - Bands are picked like price tiers (`getPriceTierForQuantity`), and like price tiers the bounds aren't
@@ -378,6 +380,20 @@ const SIMPLE_PRICE_ROWS: Row[] = [
   },
 ];
 
+/** A composite with the coupon mapped to 3,000 kWh, with the given components on the item and in its definition. */
+const withItemComponents = (onItem: Price[] | undefined, inDefinition: Price[] | undefined): CompositePriceItemDto => {
+  const item = compositeItem({
+    components: (inDefinition ?? []).map((price) => ({ price })),
+    couponMappings: [couponMapping(3000)],
+  });
+
+  return {
+    ...item,
+    _price: { ...(item._price as CompositePrice), price_components: inDefinition },
+    ...(onItem && { item_components: onItem.map((price) => ({ price_id: price._id, quantity: 1, _price: price })) }),
+  } as CompositePriceItemDto;
+};
+
 const COMPOSITE_ROWS: Row[] = [
   {
     title: '27: coupon on a component (not the composite slot) → reads that component’s own mapping',
@@ -478,10 +494,101 @@ const COMPOSITE_ROWS: Row[] = [
     notApplied: true,
   },
   {
-    title: '35: only m³ and unit-less components, coupon mapped → band 2 (the mapping gives the value)',
+    title: '35: only m³ and unit-less components, kWh coupon mapped → not applied',
     items: [
       compositeItem({
         components: [{ price: fx.plainBaseFee }, { price: fx.energyPriceCubicMeter, mapping: yearly(3000) }],
+        couponMappings: [couponMapping(3000)],
+      }),
+    ],
+    cashbacks: [],
+    notApplied: true,
+  },
+  {
+    title: '35c: coupon in m², kWh component → not applied, the flat coupon still applies',
+    items: [
+      fx.compositeBaseFeeAndEnergy(yearly(3000), yearly(3000), {
+        coupons: [fx.flatCashbackCoupon80, withTiers(fx.tieredCashbackCoupon.tiers, { unit: 'm2' })],
+        couponMappings: [couponMapping(3000)],
+      }),
+    ],
+    cashbacks: [{ name: 'Flat Bonus', amount: 8000 }],
+    notApplied: true,
+  },
+  {
+    title: '35d: base price only, coupon mapped with a value → not applied',
+    items: [compositeItem({ components: [{ price: fx.plainBaseFee }], couponMappings: [couponMapping(3000)] })],
+    cashbacks: [],
+    notApplied: true,
+  },
+  {
+    title: '35e: base price only, coupon mapped without a value → not applied',
+    items: [compositeItem({ components: [{ price: fx.plainBaseFee }], couponMappings: [couponMapping()] })],
+    cashbacks: [],
+    notApplied: true,
+  },
+  {
+    title: '35f: kWh component that is not variable → not applied',
+    items: [
+      compositeItem({
+        components: [{ price: fx.fixedPriceKwh, mapping: yearly(3000) }],
+        couponMappings: [couponMapping(3000)],
+      }),
+    ],
+    cashbacks: [],
+    notApplied: true,
+  },
+  {
+    title: '35g: one variable kWh component among others → band 2',
+    items: [
+      compositeItem({
+        components: [{ price: fx.plainBaseFee }, { price: fx.energyPriceCubicMeter }, { price: fx.energyPriceKwh }],
+        couponMappings: [couponMapping(3000)],
+      }),
+    ],
+    cashbacks: tiered(10000),
+  },
+  {
+    title: '35h: the only variable kWh component is optional and not on the item → band 2',
+    items: [withItemComponents([fx.plainBaseFee], [fx.plainBaseFee, fx.energyPriceKwh])],
+    cashbacks: tiered(10000),
+  },
+  {
+    title: '35i: components only on the item (item_components), one variable in kWh → band 2',
+    items: [withItemComponents([fx.plainBaseFee, fx.energyPriceKwh], undefined)],
+    cashbacks: tiered(10000),
+  },
+  {
+    title: '35j: components only on the item (item_components), none fitting → not applied',
+    items: [withItemComponents([fx.plainBaseFee], undefined)],
+    cashbacks: [],
+    notApplied: true,
+  },
+  {
+    title: '35n: definition not hydrated (a relation, no component data) → applied → band 2',
+    items: [
+      {
+        ...withItemComponents(undefined, undefined),
+        _price: { is_composite_price: true, price_components: { $relation: [{ entity_id: 'price#energy' }] } },
+      } as CompositePriceItemDto,
+    ],
+    cashbacks: tiered(10000),
+  },
+  {
+    title: '35k: no component data at all → the units are unknown, applied → band 2',
+    items: [withItemComponents(undefined, undefined)],
+    cashbacks: tiered(10000),
+  },
+  {
+    title: '35l: item components without a price and no definition → applied → band 2',
+    items: [{ ...withItemComponents(undefined, undefined), item_components: [{ quantity: 1 }] }],
+    cashbacks: tiered(10000),
+  },
+  {
+    title: '35m: GetAG kWh component without get_ag (compacted snapshot) → applied → band 2',
+    items: [
+      compositeItem({
+        components: [{ price: { ...fx.energyPriceKwh, pricing_model: 'external_getag', variable_price: false } }],
         couponMappings: [couponMapping(3000)],
       }),
     ],
@@ -539,6 +646,9 @@ const COMPOSITE_ROWS: Row[] = [
   },
 ];
 
+/** Rows with a tiered coupon in the composite slot, not on a component. */
+const SLOT_ROWS = COMPOSITE_ROWS.filter(({ items }) => ((items[0]._coupons ?? []) as Coupon[]).some(isTieredCoupon));
+
 const ALL_ROWS = [...SIMPLE_PRICE_ROWS, ...COMPOSITE_ROWS];
 
 describe('tiered cashback coupons', () => {
@@ -577,7 +687,8 @@ describe('tiered cashback coupons', () => {
       items.forEach((input, index) => {
         const output = result.items?.[index] as CompositePriceItem;
         /* Components as the computation builds them from the composite's price components (`computeCompositePrice`) */
-        const components = ((input._price as CompositePrice | undefined)?.price_components ?? []).map(
+        const definition = (input._price as CompositePrice | undefined)?.price_components;
+        const components = (Array.isArray(definition) ? definition : []).map(
           (component): PriceItemDto => ({
             price_id: component._id,
             _price: component,
@@ -604,6 +715,26 @@ describe('tiered cashback coupons', () => {
           }
         }
       });
+    });
+  });
+
+  describe('40: getAppliedCouponTier and the computation agree on the composite slot', () => {
+    it.each(SLOT_ROWS)('$title', ({ items, notApplied = false }) => {
+      const coupon = ((items[0]._coupons ?? []) as Coupon[]).find(isTieredCoupon) as Coupon;
+      const result = compute(items);
+
+      for (const item of [items[0], result.items?.[0] as CompositePriceItem]) {
+        expect(getAppliedCouponTier(coupon, item) !== undefined).toBe(!notApplied);
+      }
+    });
+  });
+
+  describe('41: a frozen (immutable) composite gives the same result', () => {
+    it.each(SLOT_ROWS)('$title', ({ items }) => {
+      const result = compute(items);
+      const frozen = compute([{ ...items[0], _immutable_pricing_details: result }] as Items);
+
+      expect(cashbacksOf(frozen)).toEqual(cashbacksOf(result));
     });
   });
 

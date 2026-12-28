@@ -1,5 +1,10 @@
 import type { CompositePrice, CompositePriceItem, Price, PriceItem } from '../../shared/types';
-import { isVariablePrice, isVariablePriceItem } from '../is-variable-price';
+import {
+  hasVariablePriceWithUnit,
+  isVariablePrice,
+  isVariablePriceItem,
+  isVariablePriceWithUnit,
+} from '../is-variable-price';
 
 const makePrice = (overrides: Partial<Price> = {}): Price =>
   ({
@@ -108,5 +113,42 @@ describe('isVariablePriceItem', () => {
     const item = {} as PriceItem;
 
     expect(isVariablePriceItem(item)).toBe(false);
+  });
+});
+
+describe('isVariablePriceWithUnit', () => {
+  const variableKwh = makePrice({ variable_price: true, unit: 'kwh' });
+
+  it.each([
+    ['a variable price with the unit', variableKwh, 'kwh', true],
+    ['another unit', variableKwh, 'm3', false],
+    ['a price that is not variable', makePrice({ variable_price: false, unit: 'kwh' }), 'kwh', false],
+    ['a composite price', { is_composite_price: true, unit: 'kwh' } as unknown as CompositePrice, 'kwh', false],
+    ['GetAG without get_ag', makePrice({ pricing_model: 'external_getag', unit: 'kwh' }), 'kwh', false],
+    ['no price', undefined, 'kwh', false],
+    ['no unit on either side', makePrice({ variable_price: true }), undefined, false],
+    ['an empty unit on both sides', makePrice({ variable_price: true, unit: '' as Price['unit'] }), '', false],
+  ])('%s', (_, price, unit, expected) => {
+    expect(isVariablePriceWithUnit(price, unit)).toBe(expected);
+  });
+});
+
+describe('hasVariablePriceWithUnit', () => {
+  const variableKwh = makePrice({ variable_price: true, unit: 'kwh' });
+  const basePrice = makePrice({ variable_price: false });
+  const reference = { entity_id: 'price#energy' };
+
+  it.each([
+    ['one of several fits', [undefined, basePrice, variableKwh], 'kwh', true],
+    ['none fits', [basePrice, variableKwh], 'm3', false],
+    ['an empty list', [], 'kwh', false],
+    ['only missing prices', [undefined], 'kwh', false],
+    ['a reference that is not loaded', [basePrice, reference], 'kwh', true],
+    ['a loaded price that also has an entity_id', [{ ...basePrice, _id: 'price#base', ...reference }], 'kwh', false],
+    ['GetAG in the unit without get_ag', [makePrice({ pricing_model: 'external_getag', unit: 'kwh' })], 'kwh', true],
+    ['GetAG in another unit', [makePrice({ pricing_model: 'external_getag', unit: 'm3' })], 'kwh', false],
+    ['no unit', [variableKwh, reference], undefined, false],
+  ])('%s', (_, prices, unit, expected) => {
+    expect(hasVariablePriceWithUnit(prices, unit)).toBe(expected);
   });
 });

@@ -575,6 +575,11 @@ const COMPOSITE_ROWS: Row[] = [
     cashbacks: tiered(10000),
   },
   {
+    title: '35o: definition is a plain list of references → applied → band 2',
+    items: [withItemComponents([fx.plainBaseFee], [{ entity_id: 'price#energy' } as unknown as Price])],
+    cashbacks: tiered(10000),
+  },
+  {
     title: '35k: no component data at all → the units are unknown, applied → band 2',
     items: [withItemComponents(undefined, undefined)],
     cashbacks: tiered(10000),

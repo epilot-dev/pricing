@@ -1,5 +1,4 @@
-import { PricingModel } from '../prices/constants';
-import { isVariablePrice } from '../prices/is-variable-price';
+import { hasVariablePriceWithUnit, isVariablePriceWithUnit } from '../prices/is-variable-price';
 import type {
   Coupon,
   CompositePrice,
@@ -74,9 +73,6 @@ const toYearlyConsumption = (
 /** A missing consumption counts as quantity 1, as for price tiers (`computeQuantities`); an entered 0 stays 0. */
 const MISSING_CONSUMPTION_QUANTITY = 1;
 
-const isVariablePriceInUnit = (price: Price | undefined, unit: string): boolean =>
-  price !== undefined && isVariablePrice(price) && price.unit === unit;
-
 /** Picks the band for a yearly consumption, like a price tier. No consumption counts as quantity 1; a negative one picks none. */
 const applyBand = (tiers: AppliedCouponTier[], quantity: number | undefined): AppliedCouponTier | undefined =>
   getPriceTierForQuantity(tiers, quantity ?? MISSING_CONSUMPTION_QUANTITY) ?? undefined;
@@ -92,9 +88,8 @@ export const resolveTieredCouponForPrice = (
   priceMapping: PriceInputMapping | undefined,
 ): AppliedCouponTier | undefined => {
   const tiers = getValidTiers(coupon);
-  const unit = getCouponUnit(coupon);
 
-  if (!tiers || !unit || !isVariablePriceInUnit(price, unit)) {
+  if (!tiers || !isVariablePriceWithUnit(price, getCouponUnit(coupon))) {
     return undefined;
   }
 
@@ -108,10 +103,10 @@ type CompositeComponents = {
 };
 
 /**
- * Whether a component of the composite is a variable price in the unit. Components of the definition count
+ * Whether a component of the composite is a variable price with the unit. Components of the definition count
  * even if they aren't on the item, e.g. an optional one that wasn't selected.
  */
-const hasVariableComponentInUnit = ({ _price, item_components }: CompositeComponents, unit: string): boolean => {
+const hasVariableComponentWithUnit = ({ _price, item_components }: CompositeComponents, unit: string): boolean => {
   /* Not an array while the relation isn't hydrated */
   const definition = (_price as CompositePrice | undefined)?.price_components;
   const prices = [
@@ -120,15 +115,7 @@ const hasVariableComponentInUnit = ({ _price, item_components }: CompositeCompon
   ].filter((price): price is Price => Object.keys(price ?? {}).length > 0);
 
   /* Without any component data the units can't be known, so the coupon isn't dropped */
-  return (
-    prices.length === 0 ||
-    prices.some(
-      (price) =>
-        isVariablePriceInUnit(price, unit) ||
-        /* The journey's compacted price snapshot drops `get_ag`, which `isVariablePrice` needs: don't rule it out */
-        (price.pricing_model === PricingModel.externalGetAG && !price.get_ag && price.unit === unit),
-    )
-  );
+  return prices.length === 0 || hasVariablePriceWithUnit(prices, unit);
 };
 
 /**
@@ -148,7 +135,7 @@ export const resolveTieredCouponForCompositePrice = (
   const unit = getCouponUnit(coupon);
   const couponMapping = compositePriceItem.coupon_mappings?.find(({ coupon_id }) => coupon_id === coupon._id);
 
-  if (!tiers || !unit || !couponMapping || !hasVariableComponentInUnit(compositePriceItem, unit)) {
+  if (!tiers || !unit || !couponMapping || !hasVariableComponentWithUnit(compositePriceItem, unit)) {
     return undefined;
   }
 

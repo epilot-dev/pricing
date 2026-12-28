@@ -40,7 +40,6 @@ const expectedNamedExports = [
   'isVariablePrice',
   'isVariablePriceItem',
   'isVariablePriceWithUnit',
-  'hasVariablePriceWithUnit',
   'isTieredCoupon',
   'getAppliedCouponTier',
   'extractProductRecommendationRuleRelations',

@@ -21,13 +21,7 @@ export { computeQuantities } from './computations/compute-price-item';
 export { extractPricingEntitiesBySlug, extractCouponsFromItem } from './prices/extract-pricing-entities-by-slug';
 export { computeAggregatedAndPriceTotals } from './computations/compute-totals';
 export { PricingModel } from './prices/constants';
-export {
-  hasVariablePriceWithUnit,
-  isVariablePrice,
-  isVariablePriceItem,
-  isVariablePriceWithUnit,
-} from './prices/is-variable-price';
-export type { PriceOrReference } from './prices/is-variable-price';
+export { isVariablePrice, isVariablePriceItem, isVariablePriceWithUnit } from './prices/is-variable-price';
 export { getDisplayTierByQuantity, getDisplayTiersByQuantity, getTierDescription } from './tiers/utils';
 export { computeCumulativeValue } from './tiers/compute-cumulative-value';
 export { isTieredCoupon, getAppliedCouponTier } from './coupons/tiers';

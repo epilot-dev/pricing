@@ -1,10 +1,5 @@
 import type { CompositePrice, CompositePriceItem, Price, PriceItem } from '../../shared/types';
-import {
-  hasVariablePriceWithUnit,
-  isVariablePrice,
-  isVariablePriceItem,
-  isVariablePriceWithUnit,
-} from '../is-variable-price';
+import { isVariablePrice, isVariablePriceItem, isVariablePriceWithUnit } from '../is-variable-price';
 
 const makePrice = (overrides: Partial<Price> = {}): Price =>
   ({
@@ -130,25 +125,5 @@ describe('isVariablePriceWithUnit', () => {
     ['an empty unit on both sides', makePrice({ variable_price: true, unit: '' as Price['unit'] }), '', false],
   ])('%s', (_, price, unit, expected) => {
     expect(isVariablePriceWithUnit(price, unit)).toBe(expected);
-  });
-});
-
-describe('hasVariablePriceWithUnit', () => {
-  const variableKwh = makePrice({ variable_price: true, unit: 'kwh' });
-  const basePrice = makePrice({ variable_price: false });
-  const reference = { entity_id: 'price#energy' };
-
-  it.each([
-    ['one of several fits', [undefined, basePrice, variableKwh], 'kwh', true],
-    ['none fits', [basePrice, variableKwh], 'm3', false],
-    ['an empty list', [], 'kwh', false],
-    ['only missing prices', [undefined], 'kwh', false],
-    ['a reference that is not loaded', [basePrice, reference], 'kwh', true],
-    ['a loaded price that also has an entity_id', [{ ...basePrice, _id: 'price#base', ...reference }], 'kwh', false],
-    ['GetAG in the unit without get_ag', [makePrice({ pricing_model: 'external_getag', unit: 'kwh' })], 'kwh', true],
-    ['GetAG in another unit', [makePrice({ pricing_model: 'external_getag', unit: 'm3' })], 'kwh', false],
-    ['no unit', [variableKwh, reference], undefined, false],
-  ])('%s', (_, prices, unit, expected) => {
-    expect(hasVariablePriceWithUnit(prices, unit)).toBe(expected);
   });
 });

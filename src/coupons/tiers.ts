@@ -1,4 +1,5 @@
-import { hasVariablePriceWithUnit, isVariablePriceWithUnit } from '../prices/is-variable-price';
+import { PricingModel } from '../prices/constants';
+import { isVariablePriceWithUnit } from '../prices/is-variable-price';
 import type {
   Coupon,
   CompositePrice,
@@ -103,6 +104,14 @@ type CompositeComponents = {
 };
 
 /**
+ * Whether a component has too little data to tell if it is a variable price with the unit: a reference that
+ * isn't loaded, or a GetAG price without `get_ag`, which the journey's compacted price snapshot drops.
+ */
+const isUnknownForUnit = (price: Price & { entity_id?: string }, unit: string): boolean =>
+  (Boolean(price.entity_id) && !price._id) ||
+  (price.pricing_model === PricingModel.externalGetAG && !price.get_ag && price.unit === unit);
+
+/**
  * Whether a component of the composite is a variable price with the unit. Components of the definition count
  * even if they aren't on the item, e.g. an optional one that wasn't selected.
  */
@@ -114,8 +123,10 @@ const hasVariableComponentWithUnit = ({ _price, item_components }: CompositeComp
     ...(item_components ?? []).map((component) => component._price),
   ].filter((price): price is Price => Object.keys(price ?? {}).length > 0);
 
-  /* Without any component data the units can't be known, so the coupon isn't dropped */
-  return prices.length === 0 || hasVariablePriceWithUnit(prices, unit);
+  /* Where the units can't be known, the coupon isn't dropped */
+  return (
+    prices.length === 0 || prices.some((price) => isVariablePriceWithUnit(price, unit) || isUnknownForUnit(price, unit))
+  );
 };
 
 /**

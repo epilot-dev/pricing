@@ -15,6 +15,7 @@ export const applyDiscounts = (
     currency,
     isTaxInclusive,
     unitAmountMultiplier,
+    tierTotalsMultiplier = 1,
     tax,
     coupon,
   }: {
@@ -22,6 +23,8 @@ export const applyDiscounts = (
     currency: Currency;
     isTaxInclusive: boolean;
     unitAmountMultiplier: number;
+    /** How often the summed graduated tiers are charged, as in `computeTieredGraduatedPriceItemValues`. */
+    tierTotalsMultiplier?: number;
     tax?: Tax | TaxItem;
     coupon: Coupon;
   },
@@ -199,9 +202,23 @@ export const applyDiscounts = (
       } as PriceItemsTotals,
     );
 
+    const multiplyTotal = (amount: number | undefined) =>
+      toDineroFromInteger(amount ?? 0)
+        .multiply(tierTotalsMultiplier)
+        .getAmount();
+
     return {
       ...itemValues,
       ...totals,
+      amount_subtotal: multiplyTotal(totals.amount_subtotal),
+      amount_total: multiplyTotal(totals.amount_total),
+      amount_tax: multiplyTotal(totals.amount_tax),
+      tax_discount_amount: multiplyTotal(totals.tax_discount_amount),
+      before_discount_tax_amount: multiplyTotal(totals.before_discount_tax_amount),
+      discount_amount: multiplyTotal(totals.discount_amount),
+      discount_amount_net: multiplyTotal(totals.discount_amount_net),
+      before_discount_amount_total: multiplyTotal(totals.before_discount_amount_total),
+      before_discount_amount_subtotal: multiplyTotal(totals.before_discount_amount_subtotal),
       tiers_details: itemValues.tiers_details,
       ...(typeof discountPercentage === 'number' && { discount_percentage: discountPercentage }),
     };

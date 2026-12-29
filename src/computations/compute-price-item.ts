@@ -208,6 +208,7 @@ export const computePriceItem = (
       currency,
       isTaxInclusive,
       unitAmountMultiplier: multiplier,
+      tierTotalsMultiplier: isUsingPriceMappingToSelectTier ? safeQuantity : 1,
       tax: priceTax,
       coupon,
     });

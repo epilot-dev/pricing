@@ -37,3 +37,7 @@ export const isVariablePriceItem = (priceItem: PriceItem | CompositePriceItem): 
 
   return isVariablePrice(priceItem._price);
 };
+
+/** Whether the price is a variable price (`isVariablePrice`) with exactly this unit, e.g. `kWh`. */
+export const isVariablePriceWithUnit = (price: Price | CompositePrice | undefined, unit: string | undefined): boolean =>
+  Boolean(price && unit && isVariablePrice(price) && (price as Price).unit === unit);

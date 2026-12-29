@@ -47,7 +47,7 @@ const presets: Record<CompositePreset, { label: string; description: string }> =
 
 /* The library doesn't report why a tiered coupon didn't apply; these are the possible causes */
 const notAppliedCauses = [
-  'No variable price in kWh: a tiered cashback only applies where the customer enters a consumption in the coupon’s unit.',
+  'No variable price in kWh: a tiered cashback only applies where the customer enters a consumption in the coupon’s unit. A composite price needs at least one such component.',
   'In the composite price’s own slot without a coupon mapping: the journey must map a consumption input to the coupon; the components’ inputs are not used.',
   'The bands can’t be used: each "up to" must be higher than the one before, and only the last band is open-ended.',
 ];

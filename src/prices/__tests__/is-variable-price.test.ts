@@ -1,5 +1,5 @@
 import type { CompositePrice, CompositePriceItem, Price, PriceItem } from '../../shared/types';
-import { isVariablePrice, isVariablePriceItem } from '../is-variable-price';
+import { isVariablePrice, isVariablePriceItem, isVariablePriceWithUnit } from '../is-variable-price';
 
 const makePrice = (overrides: Partial<Price> = {}): Price =>
   ({
@@ -108,5 +108,22 @@ describe('isVariablePriceItem', () => {
     const item = {} as PriceItem;
 
     expect(isVariablePriceItem(item)).toBe(false);
+  });
+});
+
+describe('isVariablePriceWithUnit', () => {
+  const variableKwh = makePrice({ variable_price: true, unit: 'kwh' });
+
+  it.each([
+    ['a variable price with the unit', variableKwh, 'kwh', true],
+    ['another unit', variableKwh, 'm3', false],
+    ['a price that is not variable', makePrice({ variable_price: false, unit: 'kwh' }), 'kwh', false],
+    ['a composite price', { is_composite_price: true, unit: 'kwh' } as unknown as CompositePrice, 'kwh', false],
+    ['GetAG without get_ag', makePrice({ pricing_model: 'external_getag', unit: 'kwh' }), 'kwh', false],
+    ['no price', undefined, 'kwh', false],
+    ['no unit on either side', makePrice({ variable_price: true }), undefined, false],
+    ['an empty unit on both sides', makePrice({ variable_price: true, unit: '' as Price['unit'] }), '', false],
+  ])('%s', (_, price, unit, expected) => {
+    expect(isVariablePriceWithUnit(price, unit)).toBe(expected);
   });
 });
